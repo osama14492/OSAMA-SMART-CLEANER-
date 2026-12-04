@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bold rounded folder silhouette inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,40 C30,36.7 32.7,34 36,34 L46.5,34 C48.2,34 49.8,34.8 50.9,36.1 L53.5,39 L72,39 C75.3,39 78,41.7 78,45 L78,68 C78,71.3 75.3,74 72,74 L36,74 C32.7,74 30,71.3 30,68 Z" />
+    <!-- Sweeping clean wave cutout inside folder -->
+    <path
+        android:fillColor="#FF0D6E68"
+        android:pathData="M37,59 C43,51 53,49 62,55 C55,61 45,63 37,59 Z" />
+    <!-- Primary sparkle star -->
+    <path
+        android:fillColor="#FF5EEAD4"
+        android:pathData="M65,44 L66.9,48.6 L71.5,50.5 L66.9,52.4 L65,57 L63.1,52.4 L58.5,50.5 L63.1,48.6 Z" />
+    <!-- Secondary sparkle accent -->
+    <path
+        android:fillColor="#FF99F6E4"
+        android:pathData="M43,60 L44.2,62.8 L47,64 L44.2,65.2 L43,68 L41.8,65.2 L39,64 L41.8,62.8 Z" />
+</vector>

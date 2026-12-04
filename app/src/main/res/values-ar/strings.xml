@@ -1,0 +1,111 @@
+<resources>
+    <string name="app_name">SmartCleaner</string>
+    <string name="app_subtitle">مدير تنظيف آمن • أندرويد 16</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_scan">التنظيف</string>
+    <string name="nav_trash">السلة (7 أيام)</string>
+    <string name="action_switch_language">EN</string>
+    <string name="cd_switch_language">تبديل اللغة إلى الإنجليزية</string>
+    <string name="cd_rescan_folders">إعادة فحص المجلدات</string>
+    <string name="cd_manage_folders">إدارة المجلدات المصرح بها</string>
+    <string name="cd_app_logo">أيقونة SmartCleaner</string>
+
+    <!-- Storage Overview -->
+    <string name="storage_overview_title">مساحة تخزين الجهاز</string>
+    <string name="storage_used_label">المستخدم</string>
+    <string name="storage_free_label">المتاح</string>
+    <string name="storage_total_label">الإجمالي</string>
+    <string name="storage_reclaimable_label">القابل للتوفير</string>
+    <string name="storage_trash_held_label">في السلة (7 أيام)</string>
+    <string name="storage_scanned_summary">تم فحص %1$d ملف (%2$s)</string>
+
+    <!-- SAF Folders -->
+    <string name="folders_section_title">المجلدات المصرح بها (SAF)</string>
+    <string name="add_folder">إضافة مجلد</string>
+    <string name="folder_permission_missing">تم سحب الصلاحية</string>
+    <string name="regrant_permission">إعادة منح</string>
+    <string name="remove_folder">إزالة</string>
+    <string name="manage_folders_title">المجلدات المصرح بها</string>
+    <string name="manage_folders_subtitle">يقرأ SmartCleaner وينظف فقط المجلدات التي تمنحها الصلاحية صراحةً عبر إطار الوصول للتخزين (SAF) في أندرويد.</string>
+    <string name="folder_file_stats">%1$d ملف • %2$s</string>
+    <string name="folder_not_scanned_yet">جاهز للفحص</string>
+
+    <!-- Empty & Onboarding States -->
+    <string name="onboarding_title">نظّف ملفاتك بأمان حسب التاريخ</string>
+    <string name="onboarding_body">امنح صلاحية لمجلد مثل التنزيلات أو الصور أو المستندات. يتم تجميع الملفات حسب اليوم ونقلها إلى سلة محذوفات لمدة 7 أيام قبل الحذف النهائي.</string>
+    <string name="onboarding_cta">اختر مجلداً للفحص</string>
+    <string name="scanning_progress_title">جارٍ فحص المجلدات…</string>
+    <string name="scanning_progress_detail">تم العثور على %1$d ملف في %2$s</string>
+    <string name="no_files_title">لا توجد ملفات مطابقة</string>
+    <string name="no_files_body">جرّب تغيير فلتر التصنيف أو مسح البحث أو إضافة مجلد آخر.</string>
+
+    <!-- Sorting & Filtering -->
+    <string name="sort_newest_first">الأحدث أولاً</string>
+    <string name="sort_oldest_first">الأقدم أولاً</string>
+    <string name="search_files_hint">ابحث باسم الملف أو المجلد…</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_images">صور</string>
+    <string name="filter_videos">فيديو</string>
+    <string name="filter_audio">صوت</string>
+    <string name="filter_documents">مستندات</string>
+    <string name="filter_archives">APK / مضغوط</string>
+    <string name="filter_other">أخرى</string>
+
+    <!-- Day Grouping & Selection -->
+    <string name="day_today">اليوم</string>
+    <string name="day_yesterday">أمس</string>
+    <string name="day_files_count">%1$d ملف • %2$s</string>
+    <string name="select_day">تحديد اليوم</string>
+    <string name="deselect_day">إلغاء اليوم</string>
+    <string name="selected_summary_count">تم تحديد %1$d</string>
+    <string name="selected_summary_size">توفير %1$s</string>
+    <string name="clear_selection">إلغاء التحديد</string>
+    <string name="move_to_trash">نقل للسلة</string>
+    <string name="read_only_badge">للقراءة فقط</string>
+    <string name="expand_day">توسيع اليوم</string>
+    <string name="collapse_day">طي اليوم</string>
+
+    <!-- Trash Screen (7-Day Bin) -->
+    <string name="trash_header_title">سلة المحذوفات (7 أيام)</string>
+    <string name="trash_header_subtitle">تبقى الملفات محفوظة هنا لمدة 7 أيام. لا يتم حذف أي ملف بصمت أبداً دون تأكيدك.</string>
+    <string name="trash_empty_title">سلة المحذوفات فارغة</string>
+    <string name="trash_empty_body">الملفات التي تنقلها من شاشة التنظيف تبقى هنا لمدة 7 أيام لتتمكن من استرجاعها في أي وقت.</string>
+    <string name="trash_expired_banner_title">%1$d ملف منتهي الصلاحية (+7 أيام)</string>
+    <string name="trash_expired_banner_body">إجمالي %1$s جاهز للحذف النهائي بعد تأكيدك.</string>
+    <string name="trash_delete_expired_btn">حذف المنتهية</string>
+    <string name="trash_days_remaining">متبقي %1$d أيام</string>
+    <string name="trash_last_day">متبقي أقل من يوم</string>
+    <string name="trash_expired_badge">منتهي (+7 أيام)</string>
+    <string name="trash_original_folder">المجلد الأصلي: %1$s</string>
+    <string name="restore_item">استرجاع</string>
+    <string name="delete_permanently">حذف نهائي</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="restore_selected">استرجاع (%1$d)</string>
+    <string name="delete_selected">حذف (%1$d)</string>
+    <string name="empty_trash_btn">إفراغ السلة</string>
+
+    <!-- Confirmation Dialogs (Explicit User Confirmation) -->
+    <string name="dialog_confirm_move_title">نقل إلى سلة 7 أيام؟</string>
+    <string name="dialog_confirm_move_body">أنت على وشك نقل %1$d ملف بإجمالي مساحة %2$s إلى سلة المحذوفات. يمكنك استرجاعها خلال 7 أيام.</string>
+    <string name="dialog_confirm_move_action">نقل للسلة</string>
+
+    <string name="dialog_confirm_perm_delete_title">حذف الملفات نهائياً؟</string>
+    <string name="dialog_confirm_perm_delete_body">سيتم حذف %1$d ملف نهائياً وتوفير %2$s من المساحة. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="dialog_confirm_perm_delete_action">حذف نهائي</string>
+
+    <string name="dialog_restore_permission_title">مطلوب صلاحية المجلد للاسترجاع</string>
+    <string name="dialog_restore_permission_body">لم يعد التطبيق يملك صلاحية الكتابة في المجلد الأصلي \"%1$s\". أعد منح صلاحية المجلد (أو اختر مجلد استرجاع) لاسترجاع %2$d ملف بأسمائها الأصلية.</string>
+    <string name="dialog_restore_permission_action">منح صلاحية المجلد</string>
+    <string name="cancel">إلغاء</string>
+    <string name="close">إغلاق</string>
+
+    <!-- Status Snackbars / Feedback -->
+    <string name="msg_moved_to_trash">تم نقل %1$d ملف إلى السلة (%2$s)</string>
+    <string name="msg_restored_success">تم استرجاع %1$d ملف إلى موقعها الأصلي</string>
+    <string name="msg_deleted_permanently">تم حذف %1$d ملف نهائياً (توفير %2$s)</string>
+    <string name="msg_folder_added">تم منح صلاحية المجلد \"%1$s\" وفحصه</string>
+    <string name="msg_partial_failure">تعذر معالجة %1$d ملف</string>
+    <string name="msg_processing">جارٍ معالجة الملفات…</string>
+</resources>

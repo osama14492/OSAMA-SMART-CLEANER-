@@ -1,0 +1,6 @@
+{
+  "name": "SmartCleaner",
+  "description": "Safe Android 16 (API 36) file cleaner with date-grouped scanning, 7-day local recycle bin, SAF permissions, and Arabic/English RTL/LTR support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

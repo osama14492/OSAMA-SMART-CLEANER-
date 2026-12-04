@@ -1,0 +1,111 @@
+<resources>
+    <string name="app_name">SmartCleaner</string>
+    <string name="app_subtitle">Safe Storage Manager • Android 16</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_scan">Cleaner</string>
+    <string name="nav_trash">Trash (7d)</string>
+    <string name="action_switch_language">عربي</string>
+    <string name="cd_switch_language">Switch language to Arabic</string>
+    <string name="cd_rescan_folders">Rescan granted folders</string>
+    <string name="cd_manage_folders">Manage granted folders</string>
+    <string name="cd_app_logo">SmartCleaner icon</string>
+
+    <!-- Storage Overview -->
+    <string name="storage_overview_title">Device Storage</string>
+    <string name="storage_used_label">Used</string>
+    <string name="storage_free_label">Available</string>
+    <string name="storage_total_label">Total</string>
+    <string name="storage_reclaimable_label">Selected to Free</string>
+    <string name="storage_trash_held_label">In 7-Day Trash</string>
+    <string name="storage_scanned_summary">%1$d files scanned (%2$s)</string>
+
+    <!-- SAF Folders -->
+    <string name="folders_section_title">Authorized Folders (SAF)</string>
+    <string name="add_folder">Add Folder</string>
+    <string name="folder_permission_missing">Permission revoked</string>
+    <string name="regrant_permission">Re-grant</string>
+    <string name="remove_folder">Remove</string>
+    <string name="manage_folders_title">Authorized Folders</string>
+    <string name="manage_folders_subtitle">SmartCleaner only reads and cleans folders you explicitly authorize via Android Storage Access Framework.</string>
+    <string name="folder_file_stats">%1$d files • %2$s</string>
+    <string name="folder_not_scanned_yet">Ready to scan</string>
+
+    <!-- Empty & Onboarding States -->
+    <string name="onboarding_title">Clean Files Safely by Date</string>
+    <string name="onboarding_body">Grant access to a folder like Downloads, Pictures, or Documents. Files are grouped by day and moved to a 7-day Trash Bin before permanent deletion.</string>
+    <string name="onboarding_cta">Select Folder to Scan</string>
+    <string name="scanning_progress_title">Scanning folders…</string>
+    <string name="scanning_progress_detail">%1$d files found in %2$s</string>
+    <string name="no_files_title">No matching files found</string>
+    <string name="no_files_body">Try switching category filters, clearing the search query, or authorizing another folder.</string>
+
+    <!-- Sorting & Filtering -->
+    <string name="sort_newest_first">Newest First</string>
+    <string name="sort_oldest_first">Oldest First</string>
+    <string name="search_files_hint">Search by file or folder name…</string>
+    <string name="clear_search">Clear search</string>
+    <string name="filter_all">All</string>
+    <string name="filter_images">Images</string>
+    <string name="filter_videos">Videos</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_documents">Docs</string>
+    <string name="filter_archives">APK / ZIP</string>
+    <string name="filter_other">Other</string>
+
+    <!-- Day Grouping & Selection -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="day_files_count">%1$d files • %2$s</string>
+    <string name="select_day">Select Day</string>
+    <string name="deselect_day">Deselect Day</string>
+    <string name="selected_summary_count">%1$d selected</string>
+    <string name="selected_summary_size">Reclaim %1$s</string>
+    <string name="clear_selection">Clear</string>
+    <string name="move_to_trash">Move to Trash</string>
+    <string name="read_only_badge">Read-only</string>
+    <string name="expand_day">Expand day</string>
+    <string name="collapse_day">Collapse day</string>
+
+    <!-- Trash Screen (7-Day Bin) -->
+    <string name="trash_header_title">7-Day Recycle Bin</string>
+    <string name="trash_header_subtitle">Files stay safely here for 7 days. Nothing is ever deleted silently without your confirmation.</string>
+    <string name="trash_empty_title">Trash Bin is Empty</string>
+    <string name="trash_empty_body">Files you move from the Cleaner tab stay here for 7 days so you can restore them anytime.</string>
+    <string name="trash_expired_banner_title">%1$d expired items (7+ days)</string>
+    <string name="trash_expired_banner_body">Total %1$s ready to be permanently deleted after confirmation.</string>
+    <string name="trash_delete_expired_btn">Delete Expired</string>
+    <string name="trash_days_remaining">%1$d days left</string>
+    <string name="trash_last_day">Less than 1 day left</string>
+    <string name="trash_expired_badge">Expired (7+ days)</string>
+    <string name="trash_original_folder">Original folder: %1$s</string>
+    <string name="restore_item">Restore</string>
+    <string name="delete_permanently">Delete Forever</string>
+    <string name="select_all">Select All</string>
+    <string name="restore_selected">Restore (%1$d)</string>
+    <string name="delete_selected">Delete (%1$d)</string>
+    <string name="empty_trash_btn">Empty Trash</string>
+
+    <!-- Confirmation Dialogs (Explicit User Confirmation) -->
+    <string name="dialog_confirm_move_title">Move to 7-Day Trash?</string>
+    <string name="dialog_confirm_move_body">You are about to move %1$d file(s) totaling %2$s into the 7-day Trash Bin. You can restore them anytime within 7 days.</string>
+    <string name="dialog_confirm_move_action">Move to Trash</string>
+
+    <string name="dialog_confirm_perm_delete_title">Permanently Delete Files?</string>
+    <string name="dialog_confirm_perm_delete_body">This will permanently erase %1$d file(s) and free %2$s of storage. This action cannot be undone.</string>
+    <string name="dialog_confirm_perm_delete_action">Delete Permanently</string>
+
+    <string name="dialog_restore_permission_title">Folder Access Required to Restore</string>
+    <string name="dialog_restore_permission_body">SmartCleaner no longer has write permission to the original folder \"%1$s\". Re-grant folder access (or pick a restore folder) to restore %2$d file(s) with their original names.</string>
+    <string name="dialog_restore_permission_action">Grant Folder Access</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+
+    <!-- Status Snackbars / Feedback -->
+    <string name="msg_moved_to_trash">%1$d file(s) moved to 7-day Trash (%2$s)</string>
+    <string name="msg_restored_success">%1$d file(s) restored to original location</string>
+    <string name="msg_deleted_permanently">%1$d file(s) permanently deleted (%2$s freed)</string>
+    <string name="msg_folder_added">Folder \"%1$s\" authorized and scanned</string>
+    <string name="msg_partial_failure">%1$d file(s) could not be processed</string>
+    <string name="msg_processing">Processing files…</string>
+</resources>
