@@ -20,28 +20,40 @@
     <string name="storage_trash_held_label">In 7-Day Trash</string>
     <string name="storage_scanned_summary">%1$d files scanned (%2$s)</string>
 
-    <!-- SAF Folders -->
-    <string name="folders_section_title">Authorized Folders (SAF)</string>
+    <!-- SAF & All Files Access -->
+    <string name="folders_section_title">Storage Sources</string>
     <string name="add_folder">Add Folder</string>
     <string name="pick_files">Pick Files</string>
-    <string name="saf_folder_tip">Android 16 Privacy Rule: System blocks selecting the main Download or root folder directly. Open a subfolder inside it (or Pictures / Documents / DCIM), or use "Pick Files" for loose files in Download.</string>
+    <string name="scan_all_files_cta">Scan All Files &amp; Folders</string>
+    <string name="all_files_access_granted">All Files Access Active</string>
+    <string name="all_files_access_needed_title">Full Storage Access Needed</string>
+    <string name="all_files_access_needed_body">To scan all files and subfolders together (including Download and all nested folders) and organize them by day, allow "All files access" in Android Settings.</string>
+    <string name="grant_all_files_button">Allow All Files Access</string>
+    <string name="saf_folder_tip">Alternatively, you can add individual subfolders via SAF or pick specific files without full access.</string>
     <string name="folder_permission_missing">Permission revoked</string>
     <string name="regrant_permission">Re-grant</string>
     <string name="remove_folder">Remove</string>
     <string name="manage_folders_title">Authorized Folders</string>
-    <string name="manage_folders_subtitle">SmartCleaner only reads and cleans folders you explicitly authorize via Android Storage Access Framework.</string>
+    <string name="manage_folders_subtitle">Manage All Files Access or individual folders authorized via Android Storage Access Framework.</string>
     <string name="folder_file_stats">%1$d files • %2$s</string>
     <string name="folder_not_scanned_yet">Ready to scan</string>
 
+    <!-- Storage Scope Filters -->
+    <string name="scope_all_storage">All Storage</string>
+    <string name="scope_downloads">Downloads</string>
+    <string name="scope_media">Photos &amp; Video</string>
+    <string name="scope_documents">Documents</string>
+
     <!-- Empty & Onboarding States -->
-    <string name="onboarding_title">Clean Files Safely by Date</string>
-    <string name="onboarding_body">Select a subfolder (like a folder inside Download, Pictures, DCIM, or Documents) or pick files directly. Files are grouped by day and moved to a 7-day Trash Bin before permanent deletion.</string>
-    <string name="onboarding_cta">Select Subfolder to Scan</string>
-    <string name="onboarding_pick_files_cta">Or Pick Files from Download</string>
-    <string name="scanning_progress_title">Scanning folders…</string>
+    <string name="onboarding_title">Clean Files &amp; Folders by Day</string>
+    <string name="onboarding_body">Scan all files and folders on your device, view everything grouped by day, select an entire day to clean, and keep deleted items safely in the 7-day Trash Bin.</string>
+    <string name="onboarding_cta">Allow All Files &amp; Scan Now</string>
+    <string name="onboarding_pick_folder_cta">Or Select a Subfolder (SAF)</string>
+    <string name="onboarding_pick_files_cta">Or Pick Specific Files</string>
+    <string name="scanning_progress_title">Scanning files &amp; folders…</string>
     <string name="scanning_progress_detail">%1$d files found in %2$s</string>
     <string name="no_files_title">No matching files found</string>
-    <string name="no_files_body">Try switching category filters, clearing the search query, or authorizing another folder.</string>
+    <string name="no_files_body">Try switching storage scope, category filters, or clearing your search query.</string>
 
     <!-- Sorting & Filtering -->
     <string name="sort_newest_first">Newest First</string>

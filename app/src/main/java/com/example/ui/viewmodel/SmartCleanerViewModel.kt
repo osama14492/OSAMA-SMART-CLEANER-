@@ -13,6 +13,7 @@ import com.example.data.model.RestoreResult
 import com.example.data.model.ScannedFileItem
 import com.example.data.model.SortOrder
 import com.example.data.model.StorageOverview
+import com.example.data.model.StorageScope
 import com.example.data.preferences.CleanerPreferences
 import com.example.data.repository.StorageRepository
 import kotlinx.coroutines.Job
@@ -61,6 +62,7 @@ private data class WorkingState(
     val activeTab: CleanerTab = CleanerTab.CLEANER,
     val scannedFiles: List<ScannedFileItem> = emptyList(),
     val selectedCategory: FileCategory = FileCategory.ALL,
+    val selectedStorageScope: StorageScope = StorageScope.ALL,
     val searchQuery: String = "",
     val expandedDays: Set<Long> = emptySet(),
     val selectedFileUris: Set<String> = emptySet(),
@@ -72,7 +74,8 @@ private data class WorkingState(
     val pendingConfirmation: ConfirmationRequest? = null,
     val restorePermissionPrompt: RestorePermissionPrompt? = null,
     val showFolderManagerSheet: Boolean = false,
-    val deviceStorageStats: Triple<Long, Long, Long> = Triple(0L, 0L, 0L)
+    val deviceStorageStats: Triple<Long, Long, Long> = Triple(0L, 0L, 0L),
+    val hasAllFilesAccess: Boolean = false
 )
 
 data class SmartCleanerUiState(
@@ -81,6 +84,7 @@ data class SmartCleanerUiState(
     val grantedFolders: List<GrantedFolderUi> = emptyList(),
     val sortOrder: SortOrder = SortOrder.NEWEST_FIRST,
     val selectedCategory: FileCategory = FileCategory.ALL,
+    val selectedStorageScope: StorageScope = StorageScope.ALL,
     val searchQuery: String = "",
     val dayGroups: List<DayFileGroup> = emptyList(),
     val expandedDays: Set<Long> = emptySet(),
@@ -94,7 +98,8 @@ data class SmartCleanerUiState(
     val pendingConfirmation: ConfirmationRequest? = null,
     val restorePermissionPrompt: RestorePermissionPrompt? = null,
     val showFolderManagerSheet: Boolean = false,
-    val hasPickedFiles: Boolean = false
+    val hasPickedFiles: Boolean = false,
+    val hasAllFilesAccess: Boolean = false
 )
 
 class SmartCleanerViewModel(application: Application) : AndroidViewModel(application) {
@@ -119,12 +124,25 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
         val query = working.searchQuery.trim().lowercase()
 
         val filteredFiles = working.scannedFiles.filter { item ->
+            val scopeMatch = when (working.selectedStorageScope) {
+                StorageScope.ALL -> true
+                StorageScope.DOWNLOADS -> item.rootSection.equals("Download", ignoreCase = true) ||
+                    item.relativeFolderPath.startsWith("Download", ignoreCase = true)
+                StorageScope.MEDIA -> item.rootSection.equals("Pictures", ignoreCase = true) ||
+                    item.rootSection.equals("DCIM", ignoreCase = true) ||
+                    item.rootSection.equals("Movies", ignoreCase = true) ||
+                    item.rootSection.equals("Music", ignoreCase = true) ||
+                    item.category == FileCategory.IMAGES ||
+                    item.category == FileCategory.VIDEOS
+                StorageScope.DOCUMENTS -> item.rootSection.equals("Documents", ignoreCase = true) ||
+                    item.category == FileCategory.DOCUMENTS
+            }
             val categoryMatch = working.selectedCategory == FileCategory.ALL ||
                 item.category == working.selectedCategory
             val queryMatch = query.isEmpty() ||
                 item.name.lowercase().contains(query) ||
                 item.relativeFolderPath.lowercase().contains(query)
-            categoryMatch && queryMatch
+            scopeMatch && categoryMatch && queryMatch
         }
 
         val sortedGroups = buildDayGroups(
@@ -159,6 +177,7 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
             grantedFolders = folders,
             sortOrder = sortOrder,
             selectedCategory = working.selectedCategory,
+            selectedStorageScope = working.selectedStorageScope,
             searchQuery = working.searchQuery,
             dayGroups = sortedGroups,
             expandedDays = working.expandedDays,
@@ -172,7 +191,8 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
             pendingConfirmation = working.pendingConfirmation,
             restorePermissionPrompt = working.restorePermissionPrompt,
             showFolderManagerSheet = working.showFolderManagerSheet,
-            hasPickedFiles = working.scannedFiles.any { it.treeUriString.isEmpty() }
+            hasPickedFiles = working.scannedFiles.any { it.treeUriString.isEmpty() },
+            hasAllFilesAccess = working.hasAllFilesAccess
         )
     }.stateIn(
         scope = viewModelScope,
@@ -239,28 +259,53 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    fun refreshAllFilesPermissionAndScan() {
+        val current = repository.hasAllFilesAccess()
+        val previous = workingState.value.hasAllFilesAccess
+        if (current != previous) {
+            workingState.update { it.copy(hasAllFilesAccess = current) }
+            rescanFolders()
+        }
+    }
+
+    fun selectStorageScope(scope: StorageScope) {
+        workingState.update { it.copy(selectedStorageScope = scope) }
+    }
+
     fun rescanFolders() {
         scanJob?.cancel()
         scanJob = viewModelScope.launch {
             val stats = repository.getDeviceStorageStats()
+            val allFilesAccess = repository.hasAllFilesAccess()
             workingState.update {
                 it.copy(
                     isScanning = true,
                     scanProgressCount = 0,
                     scanCurrentFolder = "",
-                    deviceStorageStats = stats
+                    deviceStorageStats = stats,
+                    hasAllFilesAccess = allFilesAccess
                 )
             }
-            val folderFiles = repository.scanAllFolders { count, folder ->
+            val fullDeviceFiles = if (allFilesAccess) {
+                repository.scanFullDeviceStorage { count, folder ->
+                    workingState.update {
+                        it.copy(scanProgressCount = count, scanCurrentFolder = folder)
+                    }
+                }
+            } else {
+                emptyList()
+            }
+
+            val safFolderFiles = repository.scanAllFolders { count, folder ->
                 workingState.update {
-                    it.copy(scanProgressCount = count, scanCurrentFolder = folder)
+                    it.copy(scanProgressCount = fullDeviceFiles.size + count, scanCurrentFolder = folder)
                 }
             }
             val refreshedStats = repository.getDeviceStorageStats()
 
             workingState.update { state ->
                 val pickedOnly = state.scannedFiles.filter { it.treeUriString.isEmpty() }
-                val merged = (folderFiles + pickedOnly).distinctBy { it.uriString }
+                val merged = (fullDeviceFiles + safFolderFiles + pickedOnly).distinctBy { it.uriString }
                 val validUris = merged.map { it.uriString }.toSet()
                 val dayKeys = merged.map { it.dayEpochMillis }.distinct().sortedDescending()
                 val initialExpanded = if (state.expandedDays.isEmpty()) {
@@ -273,7 +318,8 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
                     selectedFileUris = state.selectedFileUris.intersect(validUris),
                     expandedDays = initialExpanded,
                     isScanning = false,
-                    deviceStorageStats = refreshedStats
+                    deviceStorageStats = refreshedStats,
+                    hasAllFilesAccess = allFilesAccess
                 )
             }
         }

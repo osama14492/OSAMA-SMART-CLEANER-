@@ -1,7 +1,10 @@
 package com.example
 
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -47,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,6 +63,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.components.ExplicitConfirmationDialog
@@ -117,6 +124,41 @@ fun SmartCleanerApp(
         if (uris.isNotEmpty()) {
             viewModel.onDocumentsPicked(uris)
         }
+    }
+
+    val allFilesAccessLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        viewModel.refreshAllFilesPermissionAndScan()
+    }
+
+    val launchAllFilesSettings: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val appIntent = Intent(
+                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:${context.packageName}")
+            )
+            runCatching {
+                allFilesAccessLauncher.launch(appIntent)
+            }.onFailure {
+                runCatching {
+                    allFilesAccessLauncher.launch(
+                        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                    )
+                }
+            }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshAllFilesPermissionAndScan()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     LaunchedEffect(Unit) {
@@ -221,7 +263,9 @@ fun SmartCleanerApp(
                         }
                     },
                     actions = {
-                        if (uiState.activeTab == CleanerTab.CLEANER && uiState.grantedFolders.isNotEmpty()) {
+                        if (uiState.activeTab == CleanerTab.CLEANER &&
+                            (uiState.grantedFolders.isNotEmpty() || uiState.hasAllFilesAccess)
+                        ) {
                             IconButton(
                                 onClick = { viewModel.rescanFolders() },
                                 enabled = !uiState.isScanning,
@@ -329,6 +373,8 @@ fun SmartCleanerApp(
                         CleanerTab.CLEANER -> {
                             CleanerScreen(
                                 uiState = uiState,
+                                onRequestAllFilesAccess = launchAllFilesSettings,
+                                onSelectStorageScope = { viewModel.selectStorageScope(it) },
                                 onAddFolder = { folderPickerLauncher.launch(null) },
                                 onPickFiles = { filePickerLauncher.launch(arrayOf("*/*")) },
                                 onManageFolders = { viewModel.openFolderManager() },
@@ -376,8 +422,12 @@ fun SmartCleanerApp(
         RestorePermissionDialog(
             prompt = prompt,
             onGrantFolderAccess = {
-                val initial = runCatching { Uri.parse(prompt.missingTreeUri) }.getOrNull()
-                restorePermissionLauncher.launch(initial)
+                if (prompt.missingTreeUri.isBlank()) {
+                    launchAllFilesSettings()
+                } else {
+                    val initial = runCatching { Uri.parse(prompt.missingTreeUri) }.getOrNull()
+                    restorePermissionLauncher.launch(initial)
+                }
             },
             onDismiss = { viewModel.dismissRestorePermissionPrompt() }
         )

@@ -20,28 +20,40 @@
     <string name="storage_trash_held_label">في السلة (7 أيام)</string>
     <string name="storage_scanned_summary">تم فحص %1$d ملف (%2$s)</string>
 
-    <!-- SAF Folders -->
-    <string name="folders_section_title">المجلدات المصرح بها (SAF)</string>
+    <!-- SAF & All Files Access -->
+    <string name="folders_section_title">مصادر الفحص</string>
     <string name="add_folder">إضافة مجلد</string>
     <string name="pick_files">اختيار ملفات</string>
-    <string name="saf_folder_tip">قاعدة خصوصية أندرويد 16: يمنع النظام تحديد مجلد Download الرئيسي أو جذر التخزين مباشرة. افتح مجلداً فرعياً بداخله (أو مجلد الصور/المستندات)، أو استخدم «اختيار ملفات» للملفات الموجودة داخل Download.</string>
+    <string name="scan_all_files_cta">فحص كل الملفات والمجلدات</string>
+    <string name="all_files_access_granted">الوصول الكامل مفعّل</string>
+    <string name="all_files_access_needed_title">مطلوب صلاحية الوصول لكل الملفات</string>
+    <string name="all_files_access_needed_body">لفحص جميع الملفات والمجلدات معاً (بما فيها Download وكل المجلدات الفرعية) وعرضها باليوم لتختار اليوم الذي سيتم مسحه، فعّل خيار «السماح بإدارة كل الملفات».</string>
+    <string name="grant_all_files_button">تفعيل الوصول لكل الملفات</string>
+    <string name="saf_folder_tip">أو يمكنك إضافة مجلد فرعي محدد أو اختيار ملفات فردية بدون تفعيل الوصول الكامل.</string>
     <string name="folder_permission_missing">تم سحب الصلاحية</string>
     <string name="regrant_permission">إعادة منح</string>
     <string name="remove_folder">إزالة</string>
-    <string name="manage_folders_title">المجلدات المصرح بها</string>
-    <string name="manage_folders_subtitle">يقرأ SmartCleaner وينظف فقط المجلدات التي تمنحها الصلاحية صراحةً عبر إطار الوصول للتخزين (SAF) في أندرويد.</string>
+    <string name="manage_folders_title">إدارة مصادر الفحص</string>
+    <string name="manage_folders_subtitle">إدارة صلاحية الوصول الكامل للملفات أو المجلدات الفردية المضافة عبر نظام أندرويد.</string>
     <string name="folder_file_stats">%1$d ملف • %2$s</string>
     <string name="folder_not_scanned_yet">جاهز للفحص</string>
 
+    <!-- Storage Scope Filters -->
+    <string name="scope_all_storage">كل التخزين</string>
+    <string name="scope_downloads">التنزيلات</string>
+    <string name="scope_media">الصور والفيديو</string>
+    <string name="scope_documents">المستندات</string>
+
     <!-- Empty & Onboarding States -->
-    <string name="onboarding_title">نظّف ملفاتك بأمان حسب التاريخ</string>
-    <string name="onboarding_body">اختر مجلداً فرعياً (مثل مجلد داخل Download أو الصور أو المستندات) أو اختر ملفات مباشرة. يتم تجميع الملفات حسب اليوم ونقلها إلى سلة محذوفات لمدة 7 أيام.</string>
-    <string name="onboarding_cta">اختر مجلداً فرعياً للفحص</string>
-    <string name="onboarding_pick_files_cta">أو اختر ملفات من التنزيلات</string>
-    <string name="scanning_progress_title">جارٍ فحص المجلدات…</string>
+    <string name="onboarding_title">افحص كل الملفات والمجلدات باليوم</string>
+    <string name="onboarding_body">امسح جميع الملفات والمجلدات على جهازك واعرضها مرتبة حسب اليوم، واختر أي يوم لتنظيفه بأمان عبر سلة محذوفات لمدة 7 أيام.</string>
+    <string name="onboarding_cta">تفعيل الوصول وفحص الكل الآن</string>
+    <string name="onboarding_pick_folder_cta">أو اختيار مجلد فرعي محدد</string>
+    <string name="onboarding_pick_files_cta">أو اختيار ملفات محددة</string>
+    <string name="scanning_progress_title">جارٍ فحص الملفات والمجلدات…</string>
     <string name="scanning_progress_detail">تم العثور على %1$d ملف في %2$s</string>
     <string name="no_files_title">لا توجد ملفات مطابقة</string>
-    <string name="no_files_body">جرّب تغيير فلتر التصنيف أو مسح البحث أو إضافة مجلد آخر.</string>
+    <string name="no_files_body">جرّب تغيير نطاق التخزين أو فلتر التصنيف أو مسح البحث.</string>
 
     <!-- Sorting & Filtering -->
     <string name="sort_newest_first">الأحدث أولاً</string>

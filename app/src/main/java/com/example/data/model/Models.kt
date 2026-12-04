@@ -7,6 +7,13 @@ enum class SortOrder {
     OLDEST_FIRST
 }
 
+enum class StorageScope {
+    ALL,
+    DOWNLOADS,
+    MEDIA,
+    DOCUMENTS
+}
+
 enum class FileCategory {
     ALL,
     IMAGES,
@@ -70,7 +77,8 @@ data class ScannedFileItem(
     val dayEpochMillis: Long,
     val relativeFolderPath: String,
     val canDelete: Boolean,
-    val category: FileCategory
+    val category: FileCategory,
+    val rootSection: String = ""
 )
 
 data class DayFileGroup(

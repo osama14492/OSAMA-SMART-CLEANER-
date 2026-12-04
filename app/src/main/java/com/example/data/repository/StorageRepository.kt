@@ -4,9 +4,11 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.provider.DocumentsContract
+import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
 import com.example.data.local.GrantedFolderEntity
 import com.example.data.local.SmartCleanerDao
@@ -31,7 +33,16 @@ class StorageRepository(
 ) {
     companion object {
         const val SEVEN_DAYS_MILLIS: Long = 7L * 24L * 60L * 60L * 1000L
+        const val LOCAL_FS_TREE: String = "local_fs"
         private const val BUFFER_SIZE = 32 * 1024
+    }
+
+    fun hasAllFilesAccess(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            false
+        }
     }
 
     private val trashDir: File
@@ -320,6 +331,79 @@ class StorageRepository(
         results
     }
 
+    suspend fun scanFullDeviceStorage(
+        onProgress: (scannedCount: Int, currentFolder: String) -> Unit
+    ): List<ScannedFileItem> = withContext(Dispatchers.IO) {
+        if (!hasAllFilesAccess()) return@withContext emptyList()
+        val rootDir = Environment.getExternalStorageDirectory() ?: return@withContext emptyList()
+        if (!rootDir.exists() || !rootDir.canRead()) return@withContext emptyList()
+
+        val rootPath = rootDir.absolutePath.trimEnd('/')
+        val results = mutableListOf<ScannedFileItem>()
+        val queue = ArrayDeque<File>()
+        val visitedCanonical = HashSet<String>()
+        val mimeMap = MimeTypeMap.getSingleton()
+
+        queue.add(rootDir)
+        runCatching { visitedCanonical.add(rootDir.canonicalPath) }
+
+        while (queue.isNotEmpty()) {
+            val dir = queue.removeFirst()
+            val dirRel = dir.absolutePath.removePrefix(rootPath).trimStart('/')
+            val children = dir.listFiles() ?: continue
+
+            for (child in children) {
+                val childName = child.name
+                if (childName.startsWith(".")) continue
+                val childRel = if (dirRel.isEmpty()) childName else "$dirRel/$childName"
+
+                if (child.isDirectory) {
+                    // Skip Android/data and Android/obb protected app directories
+                    if (childRel.equals("Android/data", ignoreCase = true) ||
+                        childRel.equals("Android/obb", ignoreCase = true)
+                    ) {
+                        continue
+                    }
+                    val canonical = runCatching { child.canonicalPath }.getOrNull() ?: continue
+                    if (visitedCanonical.add(canonical)) {
+                        queue.add(child)
+                    }
+                } else if (child.isFile) {
+                    val ext = child.extension.lowercase()
+                    val mime = mimeMap.getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+                    val lastMod = child.lastModified().let { if (it > 0L) it else System.currentTimeMillis() }
+                    val size = child.length().coerceAtLeast(0L)
+                    val topSection = childRel.substringBefore('/', "")
+                    val displayFolder = dirRel.ifBlank { "/" }
+
+                    results.add(
+                        ScannedFileItem(
+                            uriString = Uri.fromFile(child).toString(),
+                            parentUriString = child.parentFile?.absolutePath ?: rootPath,
+                            parentDocId = "",
+                            treeUriString = LOCAL_FS_TREE,
+                            name = childName,
+                            mimeType = mime,
+                            sizeBytes = size,
+                            lastModifiedMillis = lastMod,
+                            dayEpochMillis = startOfDayMillis(lastMod),
+                            relativeFolderPath = displayFolder,
+                            canDelete = child.canWrite() || hasAllFilesAccess(),
+                            category = FileCategory.fromMimeAndName(mime, childName),
+                            rootSection = topSection
+                        )
+                    )
+
+                    if (results.size % 50 == 0) {
+                        onProgress(results.size, displayFolder)
+                    }
+                }
+            }
+        }
+        onProgress(results.size, rootDir.name)
+        results
+    }
+
     suspend fun moveFilesToTrash(files: List<ScannedFileItem>): TrashOperationResult =
         withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
@@ -328,29 +412,69 @@ class StorageRepository(
             val failed = mutableListOf<String>()
 
             for (item in files) {
-                val sourceUri = Uri.parse(item.uriString)
                 val destFile = File(trashDir, "${UUID.randomUUID()}_${sanitizeFileName(item.name)}")
+                val isLocalFs = item.treeUriString == LOCAL_FS_TREE
                 var copiedOk = false
 
-                try {
-                    val bytesCopied = copyUriToFile(resolver, sourceUri, destFile)
-                    copiedOk = bytesCopied >= 0 && destFile.exists() &&
-                        (item.sizeBytes <= 0L || bytesCopied == item.sizeBytes)
-                } catch (_: Exception) {
-                    copiedOk = false
-                }
+                if (isLocalFs) {
+                    val sourcePath = Uri.parse(item.uriString).path
+                    val sourceFile = sourcePath?.let { File(it) }
+                    if (sourceFile == null || !sourceFile.exists()) {
+                        failed.add(item.name)
+                        continue
+                    }
+                    try {
+                        sourceFile.inputStream().use { input ->
+                            FileOutputStream(destFile).use { output ->
+                                val buffer = ByteArray(BUFFER_SIZE)
+                                var total = 0L
+                                while (true) {
+                                    val read = input.read(buffer)
+                                    if (read == -1) break
+                                    output.write(buffer, 0, read)
+                                    total += read
+                                }
+                                output.flush()
+                                copiedOk = destFile.exists() && (item.sizeBytes <= 0L || total == item.sizeBytes)
+                            }
+                        }
+                    } catch (_: Exception) {
+                        copiedOk = false
+                    }
 
-                if (!copiedOk) {
-                    destFile.delete()
-                    failed.add(item.name)
-                    continue
-                }
+                    if (!copiedOk) {
+                        destFile.delete()
+                        failed.add(item.name)
+                        continue
+                    }
 
-                val deletedOriginal = deleteDocumentSafely(resolver, sourceUri)
-                if (!deletedOriginal) {
-                    destFile.delete()
-                    failed.add(item.name)
-                    continue
+                    if (!sourceFile.delete()) {
+                        destFile.delete()
+                        failed.add(item.name)
+                        continue
+                    }
+                } else {
+                    val sourceUri = Uri.parse(item.uriString)
+                    try {
+                        val bytesCopied = copyUriToFile(resolver, sourceUri, destFile)
+                        copiedOk = bytesCopied >= 0 && destFile.exists() &&
+                            (item.sizeBytes <= 0L || bytesCopied == item.sizeBytes)
+                    } catch (_: Exception) {
+                        copiedOk = false
+                    }
+
+                    if (!copiedOk) {
+                        destFile.delete()
+                        failed.add(item.name)
+                        continue
+                    }
+
+                    val deletedOriginal = deleteDocumentSafely(resolver, sourceUri)
+                    if (!deletedOriginal) {
+                        destFile.delete()
+                        failed.add(item.name)
+                        continue
+                    }
                 }
 
                 val now = System.currentTimeMillis()
@@ -398,6 +522,32 @@ class StorageRepository(
                 val localFile = File(item.localTrashPath)
                 if (!localFile.exists()) {
                     failedNames.add(item.originalName)
+                    continue
+                }
+
+                if (item.originalTreeUri == LOCAL_FS_TREE) {
+                    if (!hasAllFilesAccess()) {
+                        if (restoredIds.isNotEmpty()) {
+                            dao.deleteTrashEntriesByIds(restoredIds)
+                        }
+                        val folderLabel = item.folderPathDisplay.ifBlank { item.originalParentUri }
+                        return@withContext RestoreResult.PermissionRequired(
+                            missingTreeUri = "",
+                            missingFolderName = folderLabel,
+                            pendingItems = items.subList(index, items.size),
+                            alreadyRestoredCount = restoredCount
+                        )
+                    }
+
+                    val restoredLocalOk = restoreToLocalFileSystem(localFile, item)
+                    if (restoredLocalOk) {
+                        localFile.delete()
+                        restoredIds.add(item.id)
+                        restoredCount++
+                        restoredBytes += item.sizeBytes
+                    } else {
+                        failedNames.add(item.originalName)
+                    }
                     continue
                 }
 
@@ -455,6 +605,30 @@ class StorageRepository(
                 failedNames = failedNames
             )
         }
+
+    private fun restoreToLocalFileSystem(localFile: File, item: TrashEntryEntity): Boolean {
+        return runCatching {
+            val parentDir = File(item.originalParentUri)
+            if (!parentDir.exists()) {
+                parentDir.mkdirs()
+            }
+            val existingNames = parentDir.list()?.toSet().orEmpty()
+            val targetName = resolveUniqueName(item.originalName, existingNames)
+            val targetFile = File(parentDir, targetName)
+            localFile.inputStream().use { input ->
+                FileOutputStream(targetFile).use { output ->
+                    val buffer = ByteArray(BUFFER_SIZE)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        output.write(buffer, 0, read)
+                    }
+                    output.flush()
+                }
+            }
+            targetFile.exists()
+        }.getOrDefault(false)
+    }
 
     suspend fun restoreItemsToTargetTree(
         items: List<TrashEntryEntity>,
