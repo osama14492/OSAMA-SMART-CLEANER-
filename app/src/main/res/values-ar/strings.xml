@@ -23,6 +23,8 @@
     <!-- SAF Folders -->
     <string name="folders_section_title">المجلدات المصرح بها (SAF)</string>
     <string name="add_folder">إضافة مجلد</string>
+    <string name="pick_files">اختيار ملفات</string>
+    <string name="saf_folder_tip">قاعدة خصوصية أندرويد 16: يمنع النظام تحديد مجلد Download الرئيسي أو جذر التخزين مباشرة. افتح مجلداً فرعياً بداخله (أو مجلد الصور/المستندات)، أو استخدم «اختيار ملفات» للملفات الموجودة داخل Download.</string>
     <string name="folder_permission_missing">تم سحب الصلاحية</string>
     <string name="regrant_permission">إعادة منح</string>
     <string name="remove_folder">إزالة</string>
@@ -33,8 +35,9 @@
 
     <!-- Empty & Onboarding States -->
     <string name="onboarding_title">نظّف ملفاتك بأمان حسب التاريخ</string>
-    <string name="onboarding_body">امنح صلاحية لمجلد مثل التنزيلات أو الصور أو المستندات. يتم تجميع الملفات حسب اليوم ونقلها إلى سلة محذوفات لمدة 7 أيام قبل الحذف النهائي.</string>
-    <string name="onboarding_cta">اختر مجلداً للفحص</string>
+    <string name="onboarding_body">اختر مجلداً فرعياً (مثل مجلد داخل Download أو الصور أو المستندات) أو اختر ملفات مباشرة. يتم تجميع الملفات حسب اليوم ونقلها إلى سلة محذوفات لمدة 7 أيام.</string>
+    <string name="onboarding_cta">اختر مجلداً فرعياً للفحص</string>
+    <string name="onboarding_pick_files_cta">أو اختر ملفات من التنزيلات</string>
     <string name="scanning_progress_title">جارٍ فحص المجلدات…</string>
     <string name="scanning_progress_detail">تم العثور على %1$d ملف في %2$s</string>
     <string name="no_files_title">لا توجد ملفات مطابقة</string>

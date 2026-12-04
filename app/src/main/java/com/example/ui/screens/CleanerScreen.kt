@@ -80,6 +80,7 @@ import com.example.ui.viewmodel.SmartCleanerUiState
 fun CleanerScreen(
     uiState: SmartCleanerUiState,
     onAddFolder: () -> Unit,
+    onPickFiles: () -> Unit,
     onManageFolders: () -> Unit,
     onToggleSortOrder: () -> Unit,
     onSelectCategory: (FileCategory) -> Unit,
@@ -117,6 +118,7 @@ fun CleanerScreen(
                 AuthorizedFoldersStrip(
                     folders = uiState.grantedFolders,
                     onAddFolder = onAddFolder,
+                    onPickFiles = onPickFiles,
                     onManageFolders = onManageFolders
                 )
             }
@@ -130,9 +132,12 @@ fun CleanerScreen(
                 }
             }
 
-            if (uiState.grantedFolders.isEmpty() && !uiState.isScanning) {
+            if (uiState.grantedFolders.isEmpty() && !uiState.hasPickedFiles && !uiState.isScanning) {
                 item(key = "onboarding_hero") {
-                    OnboardingEmptyCard(onAddFolder = onAddFolder)
+                    OnboardingEmptyCard(
+                        onAddFolder = onAddFolder,
+                        onPickFiles = onPickFiles
+                    )
                 }
             } else {
                 item(key = "search_and_sort") {
@@ -197,6 +202,7 @@ fun CleanerScreen(
 private fun AuthorizedFoldersStrip(
     folders: List<GrantedFolderUi>,
     onAddFolder: () -> Unit,
+    onPickFiles: () -> Unit,
     onManageFolders: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -208,19 +214,30 @@ private fun AuthorizedFoldersStrip(
             Text(
                 text = stringResource(R.string.folders_section_title),
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            TextButton(
-                onClick = onAddFolder,
-                modifier = Modifier.testTag("add_folder_button")
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(text = stringResource(R.string.add_folder))
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(
+                    onClick = onPickFiles,
+                    modifier = Modifier.testTag("pick_files_button")
+                ) {
+                    Text(text = stringResource(R.string.pick_files))
+                }
+                TextButton(
+                    onClick = onAddFolder,
+                    modifier = Modifier.testTag("add_folder_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(text = stringResource(R.string.add_folder))
+                }
             }
         }
 
@@ -297,7 +314,10 @@ private fun ScanningProgressCard(
 }
 
 @Composable
-private fun OnboardingEmptyCard(onAddFolder: () -> Unit) {
+private fun OnboardingEmptyCard(
+    onAddFolder: () -> Unit,
+    onPickFiles: () -> Unit
+) {
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -341,25 +361,25 @@ private fun OnboardingEmptyCard(onAddFolder: () -> Unit) {
             )
 
             Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f),
                 shape = MaterialTheme.shapes.small,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Security,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        text = stringResource(R.string.manage_folders_subtitle),
+                        text = stringResource(R.string.saf_folder_tip),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
             }
@@ -377,6 +397,16 @@ private fun OnboardingEmptyCard(onAddFolder: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = stringResource(R.string.onboarding_cta))
+            }
+
+            FilledTonalButton(
+                onClick = onPickFiles,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("onboarding_pick_files_button")
+            ) {
+                Text(text = stringResource(R.string.onboarding_pick_files_cta))
             }
         }
     }

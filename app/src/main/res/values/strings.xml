@@ -23,6 +23,8 @@
     <!-- SAF Folders -->
     <string name="folders_section_title">Authorized Folders (SAF)</string>
     <string name="add_folder">Add Folder</string>
+    <string name="pick_files">Pick Files</string>
+    <string name="saf_folder_tip">Android 16 Privacy Rule: System blocks selecting the main Download or root folder directly. Open a subfolder inside it (or Pictures / Documents / DCIM), or use "Pick Files" for loose files in Download.</string>
     <string name="folder_permission_missing">Permission revoked</string>
     <string name="regrant_permission">Re-grant</string>
     <string name="remove_folder">Remove</string>
@@ -33,8 +35,9 @@
 
     <!-- Empty & Onboarding States -->
     <string name="onboarding_title">Clean Files Safely by Date</string>
-    <string name="onboarding_body">Grant access to a folder like Downloads, Pictures, or Documents. Files are grouped by day and moved to a 7-day Trash Bin before permanent deletion.</string>
-    <string name="onboarding_cta">Select Folder to Scan</string>
+    <string name="onboarding_body">Select a subfolder (like a folder inside Download, Pictures, DCIM, or Documents) or pick files directly. Files are grouped by day and moved to a 7-day Trash Bin before permanent deletion.</string>
+    <string name="onboarding_cta">Select Subfolder to Scan</string>
+    <string name="onboarding_pick_files_cta">Or Pick Files from Download</string>
     <string name="scanning_progress_title">Scanning folders…</string>
     <string name="scanning_progress_detail">%1$d files found in %2$s</string>
     <string name="no_files_title">No matching files found</string>

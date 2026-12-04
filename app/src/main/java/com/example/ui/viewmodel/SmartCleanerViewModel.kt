@@ -93,7 +93,8 @@ data class SmartCleanerUiState(
     val isProcessingOperation: Boolean = false,
     val pendingConfirmation: ConfirmationRequest? = null,
     val restorePermissionPrompt: RestorePermissionPrompt? = null,
-    val showFolderManagerSheet: Boolean = false
+    val showFolderManagerSheet: Boolean = false,
+    val hasPickedFiles: Boolean = false
 )
 
 class SmartCleanerViewModel(application: Application) : AndroidViewModel(application) {
@@ -170,7 +171,8 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
             isProcessingOperation = working.isProcessingOperation,
             pendingConfirmation = working.pendingConfirmation,
             restorePermissionPrompt = working.restorePermissionPrompt,
-            showFolderManagerSheet = working.showFolderManagerSheet
+            showFolderManagerSheet = working.showFolderManagerSheet,
+            hasPickedFiles = working.scannedFiles.any { it.treeUriString.isEmpty() }
         )
     }.stateIn(
         scope = viewModelScope,
@@ -218,6 +220,25 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    fun onDocumentsPicked(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val picked = repository.inspectPickedDocuments(uris)
+            val stats = repository.getDeviceStorageStats()
+            workingState.update { state ->
+                val existingByUri = state.scannedFiles.associateBy { it.uriString }.toMutableMap()
+                picked.forEach { existingByUri[it.uriString] = it }
+                val merged = existingByUri.values.toList()
+                val dayKeys = picked.map { it.dayEpochMillis }.toSet()
+                state.copy(
+                    scannedFiles = merged,
+                    expandedDays = state.expandedDays + dayKeys,
+                    deviceStorageStats = stats
+                )
+            }
+        }
+    }
+
     fun rescanFolders() {
         scanJob?.cancel()
         scanJob = viewModelScope.launch {
@@ -230,23 +251,25 @@ class SmartCleanerViewModel(application: Application) : AndroidViewModel(applica
                     deviceStorageStats = stats
                 )
             }
-            val files = repository.scanAllFolders { count, folder ->
+            val folderFiles = repository.scanAllFolders { count, folder ->
                 workingState.update {
                     it.copy(scanProgressCount = count, scanCurrentFolder = folder)
                 }
             }
             val refreshedStats = repository.getDeviceStorageStats()
-            val validUris = files.map { it.uriString }.toSet()
 
             workingState.update { state ->
-                val dayKeys = files.map { it.dayEpochMillis }.distinct().sortedDescending()
+                val pickedOnly = state.scannedFiles.filter { it.treeUriString.isEmpty() }
+                val merged = (folderFiles + pickedOnly).distinctBy { it.uriString }
+                val validUris = merged.map { it.uriString }.toSet()
+                val dayKeys = merged.map { it.dayEpochMillis }.distinct().sortedDescending()
                 val initialExpanded = if (state.expandedDays.isEmpty()) {
                     dayKeys.take(2).toSet()
                 } else {
                     state.expandedDays.intersect(dayKeys.toSet()).ifEmpty { dayKeys.take(2).toSet() }
                 }
                 state.copy(
-                    scannedFiles = files,
+                    scannedFiles = merged,
                     selectedFileUris = state.selectedFileUris.intersect(validUris),
                     expandedDays = initialExpanded,
                     isScanning = false,

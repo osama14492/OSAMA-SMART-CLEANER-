@@ -111,6 +111,14 @@ fun SmartCleanerApp(
         }
     }
 
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris: List<Uri> ->
+        if (uris.isNotEmpty()) {
+            viewModel.onDocumentsPicked(uris)
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             val message = when (event) {
@@ -322,6 +330,7 @@ fun SmartCleanerApp(
                             CleanerScreen(
                                 uiState = uiState,
                                 onAddFolder = { folderPickerLauncher.launch(null) },
+                                onPickFiles = { filePickerLauncher.launch(arrayOf("*/*")) },
                                 onManageFolders = { viewModel.openFolderManager() },
                                 onToggleSortOrder = { viewModel.toggleSortOrder() },
                                 onSelectCategory = { viewModel.selectCategory(it) },

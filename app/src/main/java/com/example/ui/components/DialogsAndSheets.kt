@@ -239,6 +239,19 @@ fun FolderManagerBottomSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f),
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.saf_folder_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+
             HorizontalDivider()
 
             if (folders.isEmpty()) {

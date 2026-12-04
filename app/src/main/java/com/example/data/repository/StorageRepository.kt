@@ -246,6 +246,80 @@ class StorageRepository(
         return results
     }
 
+    suspend fun inspectPickedDocuments(uris: List<Uri>): List<ScannedFileItem> = withContext(Dispatchers.IO) {
+        val resolver = context.contentResolver
+        val results = mutableListOf<ScannedFileItem>()
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+            DocumentsContract.Document.COLUMN_FLAGS
+        )
+
+        for (uri in uris) {
+            runCatching {
+                resolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }
+
+            var name: String? = null
+            var mime = "application/octet-stream"
+            var size = 0L
+            var lastModified = System.currentTimeMillis()
+            var flags = 0
+
+            runCatching {
+                resolver.query(uri, projection, null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                        val mimeIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                        val sizeIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+                        val modIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+                        val flagsIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_FLAGS)
+
+                        if (nameIdx >= 0) name = cursor.getString(nameIdx)
+                        if (mimeIdx >= 0) mime = cursor.getString(mimeIdx) ?: mime
+                        if (sizeIdx >= 0 && !cursor.isNull(sizeIdx)) size = cursor.getLong(sizeIdx).coerceAtLeast(0L)
+                        if (modIdx >= 0 && !cursor.isNull(modIdx)) {
+                            val raw = cursor.getLong(modIdx)
+                            if (raw > 0L) lastModified = raw
+                        }
+                        if (flagsIdx >= 0 && !cursor.isNull(flagsIdx)) flags = cursor.getInt(flagsIdx)
+                    }
+                }
+            }
+
+            val singleDoc = DocumentFile.fromSingleUri(context, uri)
+            val resolvedName = name?.takeIf { it.isNotBlank() } ?: singleDoc?.name ?: "file"
+            if (size == 0L) {
+                size = singleDoc?.length()?.coerceAtLeast(0L) ?: 0L
+            }
+            val canDelete = (flags and DocumentsContract.Document.FLAG_SUPPORTS_DELETE) != 0 ||
+                (flags == 0 && singleDoc?.canWrite() == true)
+
+            results.add(
+                ScannedFileItem(
+                    uriString = uri.toString(),
+                    parentUriString = "",
+                    parentDocId = "",
+                    treeUriString = "",
+                    name = resolvedName,
+                    mimeType = mime,
+                    sizeBytes = size,
+                    lastModifiedMillis = lastModified,
+                    dayEpochMillis = startOfDayMillis(lastModified),
+                    relativeFolderPath = "Download / Files",
+                    canDelete = canDelete,
+                    category = FileCategory.fromMimeAndName(mime, resolvedName)
+                )
+            )
+        }
+        results
+    }
+
     suspend fun moveFilesToTrash(files: List<ScannedFileItem>): TrashOperationResult =
         withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
